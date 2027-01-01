@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مِحور | معاينة تفاعلية فورية للمنصة الجامعية الذكية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --brand: #2563eb; --brand-soft: #eff6ff;
+      --amber-bg: #fffbeb; --amber-border: #fde68a; --amber-text: #92400e;
+      --emerald: #059669; --red: #dc2626;
+    }
+    .dark {
+      --bg: #020617; --card: #0f172a; --text: #f1f5f9; --muted: #94a3b8;
+      --border: #1e293b; --brand: #3b82f6; --brand-soft: #172554;
+      --amber-bg: #451a03; --amber-border: #92400e; --amber-text: #fde68a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6;
+      min-height: 100vh; transition: background .2s, color .2s;
+    }
+    header {
+      position: sticky; top: 0; z-index: 40; background: var(--card);
+      border-bottom: 1px solid var(--border); padding: 0 16px;
+    }
+    .nav-inner {
+      max-width: 1200px; margin: auto; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px; background: var(--brand);
+      color: #fff; display: grid; place-items: center; font-size: 18px;
+    }
+    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 8px 12px; border-radius: 10px; font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--brand-soft); color: var(--brand); }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    select, button.btn {
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      border-radius: 10px; padding: 7px 12px; cursor: pointer;
+    }
+    select { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); }
+    .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-amber { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
+    .btn-emerald { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    main { max-width: 1200px; margin: 24px auto; padding: 0 16px 48px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 18px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .slide-box {
+      position: relative; overflow: hidden; user-select: none;
+      border-radius: 16px; border: 1px solid var(--border); background: var(--card);
+      padding: 28px; min-height: 310px;
+    }
+    .watermark {
+      pointer-events: none; position: absolute; inset: 0; z-index: 10;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr 1fr;
+    }
+    .watermark span {
+      display: grid; place-items: center; transform: rotate(-14deg);
+      font-size: 11px; font-family: monospace; color: rgba(100,116,139,0.16);
+    }
+    .code-ltr {
+      direction: ltr; text-align: left; background: #0f172a; color: #6ee7b7;
+      padding: 14px; border-radius: 12px; font-family: monospace; font-size: 12px;
+      margin-top: 14px; overflow-x: auto;
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: var(--brand-soft); color: var(--brand);
+    }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+    .timeline-bar {
+      position: relative; height: 12px; background: var(--border);
+      border-radius: 999px; overflow: hidden; margin: 10px 0;
+    }
+    .timeline-fill { height: 100%; background: var(--brand); transition: width .3s; }
+    .marker {
+      position: absolute; top: 0; bottom: 0; width: 6px; cursor: pointer; border: none;
+    }
+    .section-item {
+      width: 100%; text-align: right; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px; cursor: pointer; color: var(--text);
+      font-family: inherit;
+    }
+    .section-item.active { border-color: var(--brand); background: var(--brand-soft); }
+    .bar-bg { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    textarea, input[type="text"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px;
+    }
+    canvas#drawCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 15; cursor: crosshair;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-icon">م</div>
+        <div>
+          <div>مِحور (Mehwar)</div>
+          <div style="font-size:10px;color:var(--muted)">معاينة تفاعلية فورية</div>
+        </div>
+      </div>
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="showView('study', this)">مساحة الطالب (Split-Screen)</button>
+        <button class="tab-btn" onclick="showView('studio', this)">استوديو الدكتور</button>
+        <button class="tab-btn" onclick="showView('ta', this)">مركز المعيد</button>
+        <button class="tab-btn" onclick="showView('analytics', this)">التحليلات والنزاهة</button>
+      </div>
+      <div class="controls">
+        <select id="roleSelect" onchange="updateWatermark()">
+          <option value="20240891 • نور الدين طارق">دور: طالب جامعي</option>
+          <option value="FAC-1042 • د. أحمد المنشاوي">دور: دكتور المادة</option>
+          <option value="TA-3018 • م. سارة حسني">دور: معيد السكشن</option>
+          <option value="DEPT-001 • رئيس القسم">دور: رئيس القسم</option>
+        </select>
+        <button class="btn" onclick="document.documentElement.classList.toggle('dark')">الوضع الليلي</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Student Split-Screen Study Workspace -->
+    <section id="view-study" class="view active">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <span class="badge">CS301 • محاضرة #4</span>
+          <span class="badge badge-amber">تحديث شفاف v2</span>
+          <h1 style="font-size:20px;margin-top:4px;">الأشجار المتوازنة (AVL Trees) والتحليل الزمني للدوران</h1>
+        </div>
+        <span style="font-size:12px;color:var(--emerald);font-weight:700;">✔ محمي بعلامة مائية ديناميكية ضد التسريب</span>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="slide-box" oncontextmenu="return false">
+            <div class="watermark" id="wmLayer"></div>
+            <div style="position:relative;z-index:5;">
+              <span class="badge" id="slideNumBadge">سلايد 1 من 3</span>
+              <h2 id="slideTitle" style="font-size:21px;margin:10px 0 6px;"></h2>
+              <p id="slideSub" style="font-size:13px;color:var(--brand);margin-bottom:14px;font-weight:600;"></p>
+              <ul id="slideBullets" style="padding-right:18px;font-size:14px;display:grid;gap:8px;"></ul>
+              <div id="slideCode" class="code-ltr" style="display:none;"></div>
+            </div>
+          </div>
+
+          <!-- Synchronized Audio Timeline -->
+          <div class="card" style="margin-top:14px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button class="btn btn-primary" id="playBtn" onclick="togglePlay()">▶ تشغيل</button>
+              <div style="flex:1;">
+                <div class="timeline-bar">
+                  <div class="timeline-fill" id="timeFill" style="width:0%"></div>
+                  <button class="marker" style="right:0%;background:#3b82f6" title="سلايد 1" onclick="jumpTo(0, 0)"></button>
+                  <button class="marker" style="right:35%;background:#f59e0b" title="⭐ تنبيه امتحان: المؤشر T2" onclick="jumpTo(1, 1120)"></button>
+                  <button class="marker" style="right:78%;background:#10b981" title="⚠️ تصحيح شفهي: الحذف في AVL" onclick="jumpTo(2, 2790)"></button>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;font-family:monospace;color:var(--muted);">
+                  <span id="curTimeLabel">00:00</span>
+                  <span>52:00</span>
+                </div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px;">
+              🔵 بداية سلايد &nbsp;|&nbsp; 🟡 تنبيه امتحان ⭐ &nbsp;|&nbsp; 🟢 إضافة/تصحيح من الدكتور
+            </div>
+          </div>
+        </div>
+
+        <!-- Report & Micro-Quiz Panel -->
+        <div class="card">
+          <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="switchReportTab('synced')">التفصيل المتزامن</button>
+            <button class="btn" onclick="switchReportTab('beyond')">إضافات الدكتور ⭐</button>
+            <button class="btn" onclick="switchReportTab('quiz')">اختبر فهمك (Quiz)</button>
+          </div>
+
+          <div id="rtab-synced">
+            <button class="section-item active" onclick="jumpTo(0, 0)">
+              <div style="font-weight:700;font-size:13px;color:var(--brand)">سلايد 1 (00:00) — لماذا AVL Trees؟</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">شرح الدكتور مشكلة تدهور الـ BST إلى O(n) وضرورة بقاء Balance Factor بين -1 و +1.</div>
+            </button>
+            <button class="section-item" onclick="jumpTo(1, 1120)">
+              <div style="font-weight:700;font-size:13px;color:var(--brand)">⭐ سلايد 2 (18:40) — كود rightRotate والمؤشر T2</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">أكد الدكتور بعلامة نجمة أن نقل T2 من x->right إلى y->left هو السؤال الفاصل في الميدتيرم.</div>
+            </button>
+            <button class="section-item" onclick="jumpTo(2, 2790)">
+              <div style="font-weight:700;font-size:13px;color:var(--brand)">⭐ سلايد 3 (46:30) — الحذف المتسلسل في AVL</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">تصحيح شفهي: الحذف قد يتطلب O(log n) دورانات صعوداً حتى الجذر وليس دوراناً واحداً.</div>
+            </button>
+          </div>
+
+          <div id="rtab-beyond" style="display:none;">
+            <div class="card" style="background:var(--amber-bg);border-color:var(--amber-border);margin-bottom:10px;cursor:pointer;" onclick="jumpTo(1, 1120)">
+              <span class="badge badge-amber">⭐ تنبيه امتحان — الدقيقة 18:40</span>
+              <p style="font-size:13px;font-weight:700;margin-top:6px;">"ركزوا في المؤشر T2 في كود الـ rightRotate، ده السؤال اللي بيفصل بين اللي فاهم واللي حافظ."</p>
+            </div>
+            <div class="card" style="background:var(--amber-bg);border-color:var(--amber-border);cursor:pointer;" onclick="jumpTo(2, 2790)">
+              <span class="badge badge-amber">⚠️ تصحيح شفهي للكتاب — الدقيقة 46:30</span>
+              <p style="font-size:13px;font-weight:700;margin-top:6px;">"الحذف في AVL قد يحتاج حتى O(log n) دورانات وليس دوراناً واحداً كما في الإدخال."</p>
+            </div>
+          </div>
+
+          <div id="rtab-quiz" style="display:none;">
+            <p style="font-size:13px;font-weight:700;margin-bottom:10px;">سؤال فهم سريع: كم عدد الدورانات القصوى اللازمة عند الحذف من شجرة AVL؟</p>
+            <div style="display:grid;gap:8px;">
+              <button class="btn" onclick="checkQuiz(false)">دوران واحد فقط دائماً مثل الإدخال</button>
+              <button class="btn" onclick="checkQuiz(true)">قد يصل إلى O(log n) دورانات صعوداً حتى الجذر</button>
+            </div>
+            <div id="quizResult" style="margin-top:12px;font-size:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Lecturer Live Studio -->
+    <section id="view-studio" class="view">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <span class="badge">Zero-Friction Lecturer Studio</span>
+          <h2 style="font-size:18px;margin-top:4px;">محاضرة 5: خوارزمية Dijkstra لأقصر مسار</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-danger" id="recBtn" onclick="toggleStudioRec()">🎙 ابدأ الشرح والتسجيل</button>
+          <button class="btn btn-amber" onclick="addStarEvent()">⭐ نقطة هامة</button>
+          <button class="btn" onclick="clearStudioCanvas()">مسح الرسم</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="slide-box">
+          <canvas id="drawCanvas" width="800" height="360"></canvas>
+          <span class="badge">ارسم بالماوس مباشرة فوق السلايد أثناء الشرح</span>
+          <h2 style="font-size:22px;margin:12px 0 8px;">خوارزمية Dijkstra (Shortest Paths)</h2>
+          <ul style="padding-right:18px;font-size:14px;display:grid;gap:8px;">
+            <li>تستخدم Priority Queue (Min-Heap) بزمن O((V + E) log V).</li>
+            <li>شرط أساسي: الأوزان غير سالبة (Non-Negative Edge Weights).</li>
+            <li>تحديث المسافات يتم عبر Edge Relaxation لكل جار.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:14px;margin-bottom:10px;">سجل المزامنة اللحظي (IndexedDB Offline-Ready)</h3>
+          <div id="studioEvents" style="font-size:12px;display:grid;gap:8px;color:var(--muted);">
+            <div>جاهز للتسجيل الأوفلاين — اضغط "ابدأ الشرح" ثم "⭐ نقطة هامة".</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TA Lab & Contradiction Flag -->
+    <section id="view-ta" class="view">
+      <div class="card" style="background:var(--brand-soft);">
+        <h3 style="font-size:14px;color:var(--brand);margin-bottom:6px;">✨ نشرة فروق المحاضرة للمعيد (Auto Lecture Diff Brief)</h3>
+        <p style="font-size:13px;">ركز د. أحمد المنشاوي هذا الترم على نقل الشجرة الفرعية T2 في rightRotate، وأكد أن مسألة الميدتيرم ستشمل تتبع الحذف المتعدد (Cascading Rotations) في AVL.</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+          <span class="badge">سؤال مجمع من 14 طالب • سلايد 4</span>
+          <span style="font-size:11px;color:var(--muted);">سائل مجهول الهوية (لضمان الحيادية)</span>
+        </div>
+        <p style="font-weight:700;font-size:14px;margin-bottom:10px;">هل في عملية الحذف من شجرة AVL بنحتاج دوران واحد فقط زي الإدخال؟</p>
+        <textarea id="taInput" rows="2" placeholder="جرب كتابة: 'نعم يكفي دوران واحد في الحذف' لاختبار كاشف التعارض العلمي..."></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <button class="btn btn-primary" onclick="runContradictionCheck()">فحص التعارض ونشر الإجابة</button>
+        </div>
+        <div id="contradictionBox" style="margin-top:12px;font-size:13px;"></div>
+      </div>
+    </section>
+
+    <!-- 4. Analytics Heatmap & Audit Log -->
+    <section id="view-analytics" class="view">
+      <div class="grid-4" style="margin-bottom:18px;">
+        <div class="card"><div style="font-size:12px;color:var(--muted)">الحضور الفعلي</div><div style="font-size:24px;font-weight:700;">83%</div></div>
+        <div class="card"><div style="font-size:12px;color:var(--muted)">أصعب سلايد (إعادة)</div><div style="font-size:24px;font-weight:700;color:var(--red);">سلايد #4</div></div>
+        <div class="card"><div style="font-size:12px;color:var(--muted)">متوسط رد المعيد (SLA)</div><div style="font-size:24px;font-weight:700;color:var(--emerald);">3.2 ساعة</div></div>
+        <div class="card"><div style="font-size:12px;color:var(--muted)">أحداث سجل النزاهة</div><div style="font-size:24px;font-weight:700;">3 أحداث</div></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:14px;">🔥 الخريطة الحرارية لإعادة الاستماع (Slide Replay Heatmap)</h3>
+        <div style="display:grid;gap:12px;font-size:13px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;"><span>سلايد 1: مقدمة AVL</span><span>42 إعادة</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:20%;background:var(--brand)"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;"><span>سلايد 2: كود rightRotate و T2</span><span style="color:var(--red);font-weight:700;">164 إعادة 🔥</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:75%;background:#f59e0b"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;"><span>سلايد 4: تتبع الحذف المتسلسل</span><span style="color:var(--red);font-weight:700;">218 إعادة 🔥 (يُنصح بإعادة الشرح)</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:100%;background:var(--red)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:15px;margin-bottom:12px;">🛡 سجل الشفافية والنزاهة (Append-Only Audit Log)</h3>
+        <div style="display:grid;gap:10px;font-size:12px;">
+          <div style="padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);">
+            <strong>تعديل تقرير بعد النشر (Edit Badge)</strong> — د. أحمد المنشاوي: توضيح صيغة سؤال الميدتيرم مع حفظ النسخة الأصلية.
+          </div>
+          <div style="padding:10px;border-radius:10px;background:var(--amber-bg);border:1px solid var(--amber-border);">
+            <strong>كاشف التعارض (AI Guard)</strong> — رصد تعارض بين إجابة المعيد وتصحيح الدكتور في الدقيقة 46:30 وتصعيده تلقائياً.
+          </div>
+          <div style="padding:10px;border-radius:10px;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;">
+            <strong>حماية العلامة المائية</strong> — استعادة طبقة العلامة المائية تلقائياً عبر MutationObserver وتوثيق الجلسة.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const slides = [
+      {
+        title: "لماذا نحتاج للأشجار المتوازنة (AVL Trees)؟",
+        sub: "مشكلة تدهور شجرة البحث الثنائية (BST Skewing)",
+        bullets: [
+          "في أسوأ الحالات تتحول الـ BST إلى Linked List بزمن بحث O(n).",
+          "شجرة AVL تضمن ارتفاعاً متوازناً O(log n) في كل العمليات.",
+          "عامل التوازن BF(node) = h(Left) - h(Right) ∈ {-1, 0, +1}."
+        ],
+        code: ""
+      },
+      {
+        title: "حالات الدوران الأربع وإدارة الشجرة الفرعية T2",
+        sub: "إعادة التوازن في زمن ثابت O(1)",
+        bullets: [
+          "دوران أحادي لحالتي LL و RR، ومزدوج لحالتي LR و RL.",
+          "المؤشر T2 ينتقل من x->right إلى y->left للحفاظ على ترتيب الـ BST."
+        ],
+        code: "Node* rightRotate(Node* y) {\n  Node* x = y->left;\n  Node* T2 = x->right;\n  x->right = y;\n  y->left = T2;\n  return x;\n}"
+      },
+      {
+        title: "الحذف المتسلسل (Cascading Deletion) وتنبيه الميدتيرم",
+        sub: "تصحيح شفهي مهم من د. أحمد المنشاوي",
+        bullets: [
+          "الإدخال يحتاج دوراناً واحداً على الأكثر لإعادة التوازن.",
+          "الحذف قد يتطلب حتى O(log n) دورانات صعوداً حتى الجذر (Root)."
+        ],
+        code: ""
+      }
+    ];
+
+    let curSlide = 0, curTime = 0, playing = false, playInterval = null;
+
+    function renderSlide() {
+      const s = slides[curSlide];
+      document.getElementById("slideNumBadge").textContent = `سلايد ${curSlide + 1} من ${slides.length}`;
+      document.getElementById("slideTitle").textContent = s.title;
+      document.getElementById("slideSub").textContent = s.sub;
+      document.getElementById("slideBullets").innerHTML = s.bullets.map(b => `<li>${b}</li>`).join("");
+      const codeEl = document.getElementById("slideCode");
+      if (s.code) { codeEl.style.display = "block"; codeEl.textContent = s.code; }
+      else { codeEl.style.display = "none"; }
+    }
+
+    function updateWatermark() {
+      const val = document.getElementById("roleSelect").value + " • MH-8F4A21";
+      document.getElementById("wmLayer").innerHTML = Array(6).fill(`<span>${val}</span>`).join("");
+    }
+
+    function fmt(sec) {
+      return `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+    }
+
+    function jumpTo(slideIdx, sec) {
+      curSlide = slideIdx; curTime = sec;
+      renderSlide();
+      document.getElementById("curTimeLabel").textContent = fmt(curTime);
+      document.getElementById("timeFill").style.width = `${Math.min(100, (curTime/3120)*100)}%`;
+      document.querySelectorAll(".section-item").forEach((el, i) => el.classList.toggle("active", i === slideIdx));
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      document.getElementById("playBtn").textContent = playing ? "⏸ إيقاف" : "▶ تشغيل";
+      if (playing) {
+        playInterval = setInterval(() => {
+          curTime = Math.min(3120, curTime + 1);
+          document.getElementById("curTimeLabel").textContent = fmt(curTime);
+          document.getElementById("timeFill").style.width = `${(curTime/3120)*100}%`;
+        }, 1000);
+      } else clearInterval(playInterval);
+    }
+
+    function showView(id, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + id).classList.add("active");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function switchReportTab(id) {
+      ["synced", "beyond", "quiz"].forEach(t => {
+        document.getElementById("rtab-" + t).style.display = t === id ? "block" : "none";
+      });
+    }
+
+    function checkQuiz(correct) {
+      const box = document.getElementById("quizResult");
+      if (correct) {
+        box.innerHTML = `<div style="color:var(--emerald);font-weight:700;">✔ إجابة صحيحة! أحسنت.</div>`;
+      } else {
+        box.innerHTML = `<div style="color:var(--red);font-weight:700;margin-bottom:6px;">✖ إجابة غير دقيقة!</div>
+        <button class="btn btn-danger" onclick="jumpTo(2, 2790)">اسمع تصحيح الدكتور (سلايد 3 • 46:30)</button>`;
+      }
+    }
+
+    // Studio Recording & Canvas Drawing
+    let recActive = false, recSec = 0, recTimer = null;
+    function toggleStudioRec() {
+      recActive = !recActive;
+      const btn = document.getElementById("recBtn");
+      if (recActive) {
+        recSec = 0;
+        btn.textContent = "⏹ إيقاف وحفظ المسودة (00:00)";
+        addStudioLog("بدء التسجيل الصوتي المتزامن + الحفظ التلقائي في IndexedDB");
+        recTimer = setInterval(() => {
+          recSec++;
+          btn.textContent = `⏹ إيقاف وحفظ المسودة (${fmt(recSec)})`;
+        }, 1000);
+      } else {
+        clearInterval(recTimer);
+        btn.textContent = "🎙 ابدأ الشرح والتسجيل";
+        addStudioLog("تم حفظ المسودة وإرسالها لمحرك Gemini AI لتوليد التقرير الثلاثي");
+      }
+    }
+    function addStarEvent() { addStudioLog(`⭐ نقطة هامة للامتحان عند الدقيقة ${fmt(recSec)}`); }
+    function addStudioLog(msg) {
+      const box = document.getElementById("studioEvents");
+      const d = document.createElement("div");
+      d.style.cssText = "padding:8px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--text);";
+      d.textContent = `[${fmt(recSec)}] ${msg}`;
+      box.prepend(d);
+    }
+
+    const canvas = document.getElementById("drawCanvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+    canvas.addEventListener("mousedown", e => {
+      drawing = true; const r = canvas.getBoundingClientRect();
+      ctx.beginPath(); ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3;
+      ctx.moveTo((e.clientX - r.left) * (canvas.width/r.width), (e.clientY - r.top) * (canvas.height/r.height));
+    });
+    canvas.addEventListener("mousemove", e => {
+      if (!drawing) return; const r = canvas.getBoundingClientRect();
+      ctx.lineTo((e.clientX - r.left) * (canvas.width/r.width), (e.clientY - r.top) * (canvas.height/r.height));
+      ctx.stroke();
+    });
+    window.addEventListener("mouseup", () => drawing = false);
+    function clearStudioCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+    function runContradictionCheck() {
+      const txt = document.getElementById("taInput").value.trim();
+      const box = document.getElementById("contradictionBox");
+      if (!txt) return;
+      if (txt.includes("دوران واحد") || txt.includes("يكفي")) {
+        box.innerHTML = `<div style="padding:12px;border-radius:10px;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;">
+          <strong>⚠️ كاشف التعارض العلمي (AI Contradiction Flag):</strong> إجابتك تتعارض مع تصحيح د. أحمد المنشاوي في الدقيقة 46:30 بأن الحذف في AVL قد يتطلب O(log n) دورانات صعوداً حتى الجذر. تم تصعيد السؤال للمراجعة.
+        </div>`;
+      } else {
+        box.innerHTML = `<div style="padding:12px;border-radius:10px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;">
+          <strong>✔ لا يوجد تعارض علمي:</strong> تم اعتماد الإجابة ونشرها للدفعة كلها بنجاح.
+        </div>`;
+      }
+    }
+
+    renderSlide();
+    updateWatermark();
+  </script>
+</body>
+</html>
