@@ -5,7 +5,25 @@ const BLOCKED_WORDS = ["غبي", "فاشل", "تافه", "شتيمة", "زفت"]
 
 export async function GET() {
   // Strip student university ID for non-admin responses (Anonymous Q&A)
-  const sanitized = INITIAL_QNA.map(({ authorUniversityId: _hidden, ...rest }) => rest);
+  const sanitized = INITIAL_QNA.map((q) => ({
+    id: q.id,
+    lectureId: q.lectureId,
+    courseId: q.courseId,
+    pageNumber: q.pageNumber,
+    timestampSec: q.timestampSec,
+    clusterGroupId: q.clusterGroupId,
+    clusterCount: q.clusterCount,
+    questionText: q.questionText,
+    aiSuggestedAnswer: q.aiSuggestedAnswer,
+    taAnswer: q.taAnswer,
+    answeredBy: q.answeredBy,
+    contradictionFlag: q.contradictionFlag,
+    contradictionReason: q.contradictionReason,
+    escalatedToLecturer: q.escalatedToLecturer,
+    upvotesCount: q.upvotesCount,
+    createdAt: q.createdAt,
+    answeredAt: q.answeredAt,
+  }));
   return NextResponse.json({ questions: sanitized });
 }
 

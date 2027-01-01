@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
@@ -27,7 +27,7 @@ import { formatTime } from "@/lib/rbac";
 
 type StudyTab = "tldr" | "synced" | "beyond" | "qna" | "quiz";
 
-export default function StudentStudyPage() {
+function StudentStudyContent() {
   const params = useParams();
   const searchParams = useSearchParams();
   const lectureId = String(params?.lectureId || "lec-cs301-04");
@@ -559,5 +559,19 @@ export default function StudentStudyPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function StudentStudyPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 py-12 text-center text-sm text-slate-500">
+          جاري تحميل مساحة المذاكرة المتزامنة...
+        </div>
+      }
+    >
+      <StudentStudyContent />
+    </Suspense>
   );
 }
